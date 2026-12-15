@@ -250,73 +250,48 @@
         statusEl.textContent = "사진을 분석하고 있습니다...";
 
         try {
-          const predictions = await model.predict(image);
+         
+predictions.sort(
+  (a, b) => b.probability - a.probability
+);
 
-          // 분석 도중 다른 사진을 선택했다면 결과 표시 생략
-          if (requestId !== imageRequestId) return;
+// 가장 높은 예측 확률 확인
+const highest = predictions[0];
 
-          predictions.sort(
-            (a, b) => b.probability - a.probability
-          );
+// 최고 확률이 80% 미만이면 판정 불가
+if (highest.probability < 0.8) {
+  statusEl.textContent =
+    "소나무 사진이 아니거나 판별하기 어려운 사진입니다.";
 
-          statusEl.textContent =
-            "분석 완료! 아래는 AI의 예측 결과입니다.";
+  resultsEl.innerHTML = `
+    <div class="result">
+      <strong>판정할 수 없는 사진입니다.</strong>
+      <p>소나무 사진을 다시 입력해 주세요.</p>
+    </div>
+  `;
 
-          resultsEl.innerHTML = predictions.map((p, i) => {
-            const percent = (p.probability * 100).toFixed(1);
+  return;
+}
 
-            return `
-              <div class="result">
-                <div class="result-top">
-                  <span>${i + 1}. ${escapeHtml(p.className)}</span>
-                  <span>${percent}%</span>
-                </div>
-                <div class="bar">
-                  <div class="fill" style="width:${percent}%"></div>
-                </div>
-              </div>
-            `;
-          }).join("");
+statusEl.textContent =
+  "분석 완료! 아래는 AI의 예측 결과입니다.";
 
-        } catch (error) {
-          console.error(error);
+resultsEl.innerHTML = predictions.map((p, i) => {
+  const percent = (p.probability * 100).toFixed(1);
 
-          if (requestId === imageRequestId) {
-            statusEl.textContent =
-              "사진 분석 중 오류가 발생했습니다. 다른 사진으로 다시 시도해 주세요.";
-          }
-        }
-      });
-    };
+  return `
+    <div class="result">
+      <div class="result-top">
+        <span>${i + 1}. ${escapeHtml(p.className)}</span>
+        <span>${percent}%</span>
+      </div>
+      <div class="bar">
+        <div class="fill" style="width:${percent}%"></div>
+      </div>
+    </div>
+  `;
+}).join("");
 
-    image.onerror = () => {
-      URL.revokeObjectURL(imageUrl);
-
-      if (requestId === imageRequestId) {
-        statusEl.textContent =
-          "사진을 열 수 없습니다. 다른 이미지 파일을 선택해 주세요.";
-      }
-    };
-
-    image.src = imageUrl;
-  }
-
-  // 결과에 포함되는 문자 안전하게 처리
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, ch => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[ch]);
-  }
-
-  // 사진 파일 업로드
-  uploadInput.addEventListener("change", event => {
-    handleImage(event.target.files[0]);
-    event.target.value = "";
-  });
 
   // 카메라 촬영
   cameraInput.addEventListener("change", event => {
