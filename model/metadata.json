@@ -1,1 +1,1 @@
-{"tfjsVersion":"1.7.4","tmVersion":"2.4.16","packageVersion":"0.8.4-alpha2","packageName":"@teachablemachine/image","timeStamp":"2026-09-06T10:37:44.664Z","userMetadata":{},"modelName":"tm-my-image-model","labels":["정상 소나무","잎녹병에 걸린 소나무","혹병에 걸린 소나무","재선충병에 걸린 소나무"],"imageSize":224}
+{"tfjsVersion":"1.7.4","tmVersion":"2.4.19","packageVersion":"0.8.4-alpha2","packageName":"@teachablemachine/image","timeStamp":"2026-12-19T06:35:02.366Z","userMetadata":{},"modelName":"tm-my-image-model","labels":["정상 소나무","소나무 혹병","소나무 재선충병","소나무 잎녹병","소나무가 아님"],"imageSize":224}
